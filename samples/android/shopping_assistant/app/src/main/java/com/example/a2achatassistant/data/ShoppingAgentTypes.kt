@@ -21,7 +21,7 @@ import kotlinx.serialization.json.JsonElement
 
 @Serializable data class JsonRpcResponse<T>(val id: String, val jsonrpc: String, val result: T)
 
-@Serializable data class ArtifactResult(val artifacts: List<Artifact>)
+@Serializable data class ArtifactResult(val artifacts: List<Artifact> = emptyList())
 
 // endregion
 

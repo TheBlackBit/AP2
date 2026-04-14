@@ -67,7 +67,7 @@ fun constructDPCRequest(cartMandate: CartMandate, merchantName: String): String 
   // Build transaction_data payload.
   val transactionData =
     TransactionData(
-      type = "payment_card",
+      type = "payment_sca",
       credentialIds = listOf(credId),
       transactionDataHashesAlg = listOf("sha-256"),
       merchantName = merchantName,
@@ -78,15 +78,15 @@ fun constructDPCRequest(cartMandate: CartMandate, merchantName: String): String 
   // Build the DCQL query to request specific credential claims.
   val claims =
     listOf(
-      Claim(path = listOf("com.emvco.payment_card.1", "card_number")),
-      Claim(path = listOf("com.emvco.payment_card.1", "holder_name")),
+      Claim(path = listOf("org.multipaz.payment.sca.1", "masked_account_reference")),
+      Claim(path = listOf("org.multipaz.payment.sca.1", "holder_name")),
     )
 
   val credentialQuery =
     CredentialQuery(
       id = credId,
       format = mdocIdentifier,
-      meta = Meta(doctypeValue = "com.emvco.payment_card"),
+      meta = Meta(doctypeValue = "org.multipaz.payment.sca.1"),
       claims = claims,
     )
 

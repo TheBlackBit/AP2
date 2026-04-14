@@ -169,18 +169,21 @@ class ShoppingTools(context: Context, private val merchantAgent: A2aClient) {
       A2aMessageBuilder()
         .addText("Validate the Digital Payment Credentials (DPC) response")
         .addData(key = "dpc_response", data = token)
+        .setContextId(toolContext.state.shoppingContextId!!)
         .build()
     val finalResponseJson = merchantAgent.sendMessage(sendDpcResponseMessage)
 
     return try {
       val rpcResponse =
         json.decodeFromJsonElement<JsonRpcResponse<ArtifactResult>>(finalResponseJson)
-      val artifact = rpcResponse.result.artifacts.first()
-      val part = artifact.parts.first { it.kind == "data" }
-      val paymentStatus = part.data.jsonObject["payment_status"]!!.toString()
+      val artifact = rpcResponse.result.artifacts.firstOrNull()
+        ?: return PaymentResult.Failure("Payment validation failed: server returned no result.")
+      val part = artifact.parts.firstOrNull { it.kind == "data" }
+        ?: return PaymentResult.Failure("Payment validation failed: no data in response.")
+      val paymentStatus = part.data.jsonObject["payment_status"]?.toString()
       Log.i(TAG, "Payment validation status: $paymentStatus")
       if (paymentStatus == "\"SUCCESS\"") PaymentResult.Success
-      else PaymentResult.Failure("Payment validation failed.")
+      else PaymentResult.Failure("Payment validation failed: status=$paymentStatus")
     } catch (e: Exception) {
       Log.e(TAG, "Failed to parse final payment validation response", e)
       PaymentResult.Failure("An error occurred during final payment validation.")
